@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RFID Gate Admin Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <h1>RFID Gate System</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="showAddUserModal()">
+                    <i class="fas fa-user-plus"></i> Add New User
+                </button>
+                <button class="btn btn-secondary" onclick="refreshDashboard()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <nav class="nav">
+                <a href="#" class="nav-item active" data-section="dashboard" onclick="switchSection('dashboard')">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-section="users" onclick="switchSection('users')">
+                    <i class="fas fa-users"></i>
+                    <span>Users</span>
+                </a>
+                <a href="#" class="nav-item" data-section="visitors" onclick="switchSection('visitors')">
+                    <i class="fas fa-user-check"></i>
+                    <span>Current Visitors</span>
+                </a>
+                <a href="#" class="nav-item" data-section="logs" onclick="switchSection('logs')">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Access Logs</span>
+                </a>
+                <a href="#" class="nav-item" data-section="analytics" onclick="switchSection('analytics')">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Analytics</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="section active">
+                <h2 class="section-title">Dashboard Overview</h2>
+                
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="stat-current-visitors">0</h3>
+                            <p>Current Visitors</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="stat-total-users">0</h3>
+                            <p>Total Users</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="stat-today-authorized">0</h3>
+                            <p>Today's Access</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon red">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="stat-today-denied">0</h3>
+                            <p>Today's Denied</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-history"></i> Recent Denied Attempts</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="recent-denied-list" class="activity-list">
+                            <div class="loading">Loading...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Users Section -->
+            <section id="users-section" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">User Management</h2>
+                    <div class="section-actions">
+                        <input type="text" id="user-search" class="search-input" placeholder="Search users..." onkeyup="filterUsers()">
+                        <select id="user-status-filter" class="filter-select" onchange="filterUsers()">
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="suspended">Suspended</option>
+                            <option value="expired">Expired</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-body">
+                        <div id="users-table-container">
+                            <table class="data-table" id="users-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>UID</th>
+                                        <th>Department</th>
+                                        <th>Status</th>
+                                        <th>Created</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-tbody">
+                                    <tr>
+                                        <td colspan="6" class="loading">Loading users...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Current Visitors Section -->
+            <section id="visitors-section" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Current Visitors</h2>
+                    <div class="visitor-count">
+                        <span class="badge badge-primary" id="visitor-count-badge">0 Inside</span>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-body">
+                        <div id="visitors-grid" class="visitors-grid">
+                            <div class="loading">Loading visitors...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Access Logs Section -->
+            <section id="logs-section" class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Access Logs</h2>
+                    <div class="section-actions">
+                        <select id="log-status-filter" class="filter-select" onchange="filterLogs()">
+                            <option value="">All Status</option>
+                            <option value="authorized">Authorized</option>
+                            <option value="denied">Denied</option>
+                        </select>
+                        <input type="date" id="log-date-filter" class="filter-input" onchange="filterLogs()">
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-body">
+                        <table class="data-table" id="logs-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Name</th>
+                                    <th>UID</th>
+                                    <th>Entry Point</th>
+                                    <th>Status</th>
+                                    <th>Department</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logs-tbody">
+                                <tr>
+                                    <td colspan="6" class="loading">Loading logs...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics Section -->
+            <section id="analytics-section" class="section">
+                <h2 class="section-title">Analytics & Statistics</h2>
+                
+                <div class="analytics-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-calendar-week"></i> This Week's Activity</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="stat-row">
+                                <span>Total Visits:</span>
+                                <strong id="week-total">0</strong>
+                            </div>
+                            <div class="stat-row">
+                                <span>Authorized:</span>
+                                <strong id="week-authorized" class="text-success">0</strong>
+                            </div>
+                            <div class="stat-row">
+                                <span>Denied:</span>
+                                <strong id="week-denied" class="text-danger">0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-user-shield"></i> User Status</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="stat-row">
+                                <span>Active Users:</span>
+                                <strong id="users-active" class="text-success">0</strong>
+                            </div>
+                            <div class="stat-row">
+                                <span>Suspended:</span>
+                                <strong id="users-suspended" class="text-warning">0</strong>
+                            </div>
+                            <div class="stat-row">
+                                <span>Expired:</span>
+                                <strong id="users-expired" class="text-danger">0</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add/Edit User Modal -->
+    <div id="user-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Add New User</h3>
+                <button class="close-btn" onclick="closeUserModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="user-form" onsubmit="saveUser(event)">
+                    <input type="hidden" id="edit-user-id">
+                    
+                    <div class="form-group">
+                        <label for="user-name">Full Name *</label>
+                        <input type="text" id="user-name" required class="form-input">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="user-uid">RFID UID *</label>
+                        <input type="text" id="user-uid" required class="form-input" placeholder="e.g., C7 B1 1A 29">
+                        <small>Enter the RFID card UID in hex format</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="user-department">Department</label>
+                        <input type="text" id="user-department" class="form-input">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="user-status">Status</label>
+                        <select id="user-status" class="form-input">
+                            <option value="active">Active</option>
+                            <option value="suspended">Suspended</option>
+                            <option value="expired">Expired</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="user-email">Email</label>
+                        <input type="email" id="user-email" class="form-input">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="user-phone">Phone</label>
+                        <input type="tel" id="user-phone" class="form-input">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="user-notes">Notes</label>
+                        <textarea id="user-notes" class="form-input" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeUserModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save User</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

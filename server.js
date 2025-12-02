@@ -53,6 +53,9 @@ app.use(express.json());
 // Parse URL-encoded request bodies
 app.use(express.urlencoded({ extended: true }));
 
+// Serve static files (admin dashboard)
+app.use(express.static('public'));
+
 // Request logging middleware (simple version)
 app.use((req, res, next) => {
   const timestamp = new Date().toISOString();

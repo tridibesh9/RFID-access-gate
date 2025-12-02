@@ -111,6 +111,9 @@ currentVisitorSchema.statics.getVisitorsByDepartment = function(department) {
 
 // Static method to check if a user is currently inside
 currentVisitorSchema.statics.isUserInside = async function(uid) {
+  if (!uid) {
+    return false;
+  }
   const visitor = await this.findOne({
     uid: uid.toUpperCase().trim(),
     isInside: true

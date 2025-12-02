@@ -99,8 +99,8 @@ const getUserById = async (req, res) => {
       .sort({ timestamp: -1 })
       .limit(10);
 
-    // Check if user is currently inside
-    const isInside = await CurrentVisitor.isUserInside(user.uid);
+    // Check if user is currently inside (only if UID exists)
+    const isInside = user.uid ? await CurrentVisitor.isUserInside(user.uid) : false;
 
     res.status(200).json({
       status: 'success',
